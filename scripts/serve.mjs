@@ -20,7 +20,15 @@ const TYPES = {
 
 async function handler(req, res) {
   // Strip the query string and refuse traversal before touching the disk.
-  const path = decodeURIComponent(req.url.split("?")[0]);
+  // A malformed escape (/%E0%A4%A) makes decodeURIComponent throw; that is a
+  // bad request, not a reason to take the server down.
+  let path;
+  try {
+    path = decodeURIComponent(req.url.split("?")[0]);
+  } catch {
+    res.writeHead(400).end("bad request");
+    return;
+  }
   if (path.includes("..")) {
     res.writeHead(400).end("bad request");
     return;
@@ -48,4 +56,4 @@ server.on("error", (err) => {
   throw err;
 });
 
-server.listen(PORT, () => console.log(`serving docs/ on http://localhost:${PORT}`));
+server.listen(PORT, "127.0.0.1", () => console.log(`serving docs/ on http://127.0.0.1:${PORT}`));
