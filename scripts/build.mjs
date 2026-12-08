@@ -10,7 +10,9 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync, cpSync, existsSync
 import { join, basename } from "node:path";
 import { marked } from "marked";
 
-const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CONTENT = join(ROOT, "content");
 const SITE = join(ROOT, "site");
 const OUT = join(ROOT, "docs");

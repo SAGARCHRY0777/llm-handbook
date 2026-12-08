@@ -4,7 +4,9 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, extname } from "node:path";
 
-const ROOT = new URL("../docs", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../docs", import.meta.url));
 const PORT = Number(process.env.PORT || 4281);
 
 const TYPES = {

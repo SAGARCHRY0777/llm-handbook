@@ -18,7 +18,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, basename } from "node:path";
 
-const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CONTENT = join(ROOT, "content");
 
 /**
