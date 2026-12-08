@@ -158,7 +158,7 @@ open-ended generation.</li>
 <li><strong>Multi-token generation</strong> (multi-token prediction) is the practical middle:
 train the model with extra heads that predict positions <em>t+1, t+2, …</em>, then
 use those extra predictions as a free draft for
-<a href="#speculative-decoding">speculative decoding</a>. The model becomes its own
+<a href="#6-depth-the-senior-layer">speculative decoding</a>. The model becomes its own
 draft model, which removes the awkward part of speculation — finding a small
 model that agrees with the big one.</li>
 </ul>

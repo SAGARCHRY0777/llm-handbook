@@ -151,7 +151,7 @@ them.
 - **Multi-token generation** (multi-token prediction) is the practical middle:
   train the model with extra heads that predict positions *t+1, t+2, …*, then
   use those extra predictions as a free draft for
-  [speculative decoding](#speculative-decoding). The model becomes its own
+  [speculative decoding](#6-depth-the-senior-layer). The model becomes its own
   draft model, which removes the awkward part of speculation — finding a small
   model that agrees with the big one.
 

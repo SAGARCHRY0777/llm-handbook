@@ -144,6 +144,48 @@ for (const { file, meta, body, slug } of pages) {
   }
 }
 
+// -- anchors ----------------------------------------------------------------
+// `page.md#section` must name a heading that exists. Authors write GitHub-style
+// anchors, but build.mjs ids come from its own slugify (whitespace runs become
+// one hyphen, so "A — B" is "a-b", not "a--b"), and a mismatch is a link that
+// goes to the right page and silently stays at the top. The slugify, the
+// backtick stripping and the -1/-2 suffix for repeated headings must match
+// build.mjs.
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
+function headingIds(body) {
+  const ids = new Set();
+  const used = new Map();
+  let fenced = false;
+  for (const line of body.split("\n")) {
+    if (/^\s*```/.test(line)) fenced = !fenced;
+    if (fenced) continue;
+    const m = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
+    if (!m) continue;
+    const base = slugify(m[1].replace(/`/g, ""));
+    const seen = used.get(base) || 0;
+    used.set(base, seen + 1);
+    ids.add(seen ? `${base}-${seen}` : base);
+  }
+  return ids;
+}
+
+const idsOf = new Map(pages.map((p) => [p.slug, headingIds(p.body)]));
+for (const { file, body, slug } of pages) {
+  const prose = body.replace(/```[\s\S]*?```/g, "");
+  for (const [, target, anchor] of prose.matchAll(/\]\(([a-z0-9][a-z0-9-]*)?(?:\.md)?#([^)\s]+)\)/g)) {
+    const where = target || slug;
+    const ids = idsOf.get(where);
+    if (ids && !ids.has(anchor)) err(file, `link to "${where}#${anchor}" — no heading with that id`);
+  }
+}
+
 // -- reachability -----------------------------------------------------------
 // Every page is in the nav, so nothing is truly orphaned — but a page that no
 // other page links to in prose is one a reader only finds by scanning the
