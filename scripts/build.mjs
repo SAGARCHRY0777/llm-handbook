@@ -63,6 +63,9 @@ function slugify(text) {
  */
 function makeRenderer(headings) {
   const renderer = new marked.Renderer();
+  // Heading ids must be unique per page: a repeated heading (two "Example"s)
+  // would otherwise share one id, and anchors and the TOC would hit the first.
+  const usedIds = new Map();
 
   renderer.code = ({ text, lang }) => {
     if (lang === "mermaid") {
@@ -100,11 +103,15 @@ function makeRenderer(headings) {
     return `<pre class="code"><code${cls}>${escapeHtml(text)}</code></pre>`;
   };
 
-  renderer.heading = ({ text, depth }) => {
-    const plain = text.replace(/<[^>]+>/g, "");
-    const id = slugify(plain);
+  // A normal function, not an arrow: parseInline needs `this.parser`.
+  renderer.heading = function ({ tokens, text, depth }) {
+    const plain = text.replace(/<[^>]+>/g, "").replace(/`/g, "");
+    const base = slugify(plain);
+    const seen = usedIds.get(base) || 0;
+    usedIds.set(base, seen + 1);
+    const id = seen ? `${base}-${seen}` : base;
     if (depth === 2 || depth === 3) headings.push({ id, text: plain, depth });
-    return `<h${depth} id="${id}"><a class="anchor" href="#${id}">#</a>${text}</h${depth}>`;
+    return `<h${depth} id="${id}"><a class="anchor" href="#${id}">#</a>${this.parser.parseInline(tokens)}</h${depth}>`;
   };
 
   // Tables carry most of the comparison content here, and several are wide.

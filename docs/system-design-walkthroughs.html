@@ -114,7 +114,7 @@ directions. Every confirmed miss becomes a golden item.</p>
 <hr>
 <div class="sim" data-sim="designwalk"><p class="sim__fallback">Interactive simulation — needs JavaScript.</p></div><hr>
 <div class="lab" data-lab="capacity"><p class="lab__fallback">Interactive experiment — needs JavaScript.</p></div><hr>
-<h2 id="2-a-customer-support-agent-that-can-act"><a class="anchor" href="#2-a-customer-support-agent-that-can-act">#</a>2 · A customer support agent that can act</h2><h3 id="clarify"><a class="anchor" href="#clarify">#</a>Clarify</h3><p>The critical question: <strong>what can it actually do?</strong> Read-only lookup is a
+<h2 id="2-a-customer-support-agent-that-can-act"><a class="anchor" href="#2-a-customer-support-agent-that-can-act">#</a>2 · A customer support agent that can act</h2><h3 id="clarify-1"><a class="anchor" href="#clarify-1">#</a>Clarify</h3><p>The critical question: <strong>what can it actually do?</strong> Read-only lookup is a
 different system from one that issues refunds.</p>
 <p>Assume: look up orders, check policy, draft replies, and issue refunds <strong>under
 £50</strong>.</p>
@@ -123,12 +123,12 @@ different system from one that issues refunds.</p>
    IRREVERSIBLE, high value  -&gt; HUMAN APPROVAL, always
 
    The refund tool is capped at £50 IN THE TOOL, not in the prompt.
-   A prompt is a request. A policy check is a control.</code></pre><h3 id="numbers"><a class="anchor" href="#numbers">#</a>Numbers</h3><pre class="code"><code>   Reliability compounds. At 95% per step:
+   A prompt is a request. A policy check is a control.</code></pre><h3 id="numbers-1"><a class="anchor" href="#numbers-1">#</a>Numbers</h3><pre class="code"><code>   Reliability compounds. At 95% per step:
      3 steps  -&gt; 86%      viable with review
      8 steps  -&gt; 66%      not viable unattended
 
    So: cap at ~5 steps, decompose anything longer into
-   separate bounded runs with a checkpoint between them.</code></pre><h3 id="design"><a class="anchor" href="#design">#</a>Design</h3><pre class="mermaid">sequenceDiagram
+   separate bounded runs with a checkpoint between them.</code></pre><h3 id="design-1"><a class="anchor" href="#design-1">#</a>Design</h3><pre class="mermaid">sequenceDiagram
     participant U as Customer
     participant A as Agent runtime
     participant P as Policy engine
@@ -157,13 +157,13 @@ has a refund tool. That is the exploit.</li>
 <li><strong>Full trace</strong> on every action, because this one will be audited.</li>
 </ul>
 <hr>
-<h2 id="3-serving-a-70b-model-on-your-own-hardware"><a class="anchor" href="#3-serving-a-70b-model-on-your-own-hardware">#</a>3 · Serving a 70B model on your own hardware</h2><h3 id="clarify"><a class="anchor" href="#clarify">#</a>Clarify</h3><ul>
+<h2 id="3-serving-a-70b-model-on-your-own-hardware"><a class="anchor" href="#3-serving-a-70b-model-on-your-own-hardware">#</a>3 · Serving a 70B model on your own hardware</h2><h3 id="clarify-2"><a class="anchor" href="#clarify-2">#</a>Clarify</h3><ul>
 <li>Why self-host? <em>Data residency</em> is a good reason; <em>cost</em> usually is not below
 serious volume.</li>
 <li>Throughput target? Say 50 concurrent users, 30 tokens/sec each.</li>
 <li>Acceptable quality loss from quantization?</li>
 </ul>
-<h3 id="numbers"><a class="anchor" href="#numbers">#</a>Numbers</h3><pre class="code"><code>   70B @ FP16    = 140 GB    -&gt; 2× A100-80 minimum, no room for KV cache
+<h3 id="numbers-2"><a class="anchor" href="#numbers-2">#</a>Numbers</h3><pre class="code"><code>   70B @ FP16    = 140 GB    -&gt; 2× A100-80 minimum, no room for KV cache
    70B @ INT8    =  70 GB    -&gt; fits one H100-80, tight
    70B @ INT4    =  35 GB    -&gt; comfortable on one 80 GB card
 
@@ -177,13 +177,13 @@ serious volume.</li>
    Single-stream decode at INT4 ≈ 200-400 tok/s, so you need
    continuous batching to reach it -- not more GPUs.</code></pre><p><strong>That last line is the answer to the question they are really asking.</strong> The
 instinct is &quot;add GPUs&quot;; the correct move is better batching.</p>
-<h3 id="design"><a class="anchor" href="#design">#</a>Design</h3><p>vLLM with continuous batching and PagedAttention, INT4 (AWQ) weights, INT8 KV
+<h3 id="design-2"><a class="anchor" href="#design-2">#</a>Design</h3><p>vLLM with continuous batching and PagedAttention, INT4 (AWQ) weights, INT8 KV
 cache, tensor parallel across two cards if the cache demands it. Gateway in
 front with a bounded queue and load shedding.</p>
-<h3 id="failures"><a class="anchor" href="#failures">#</a>Failures</h3><div class="table-scroll"><table><thead><tr><th>Failure</th><th>Response</th></tr></thead><tbody><tr><td>OOM under load</td><td>Cache-driven — cap batch and context, shed above the mark</td></tr><tr><td>GPU dies</td><td>Second node, or degrade to a hosted API</td></tr><tr><td>Model quality regression after quantization</td><td>Eval gate before rollout, not after</td></tr></tbody></table></div><hr>
-<h2 id="4-real-time-content-moderation-at-50k-requestssecond"><a class="anchor" href="#4-real-time-content-moderation-at-50k-requestssecond">#</a>4 · Real-time content moderation at 50k requests/second</h2><h3 id="clarify"><a class="anchor" href="#clarify">#</a>Clarify</h3><p>50k/s is far too much for an LLM on every request. The design is a <strong>cascade</strong>,
+<h3 id="failures-1"><a class="anchor" href="#failures-1">#</a>Failures</h3><div class="table-scroll"><table><thead><tr><th>Failure</th><th>Response</th></tr></thead><tbody><tr><td>OOM under load</td><td>Cache-driven — cap batch and context, shed above the mark</td></tr><tr><td>GPU dies</td><td>Second node, or degrade to a hosted API</td></tr><tr><td>Model quality regression after quantization</td><td>Eval gate before rollout, not after</td></tr></tbody></table></div><hr>
+<h2 id="4-real-time-content-moderation-at-50k-requestssecond"><a class="anchor" href="#4-real-time-content-moderation-at-50k-requestssecond">#</a>4 · Real-time content moderation at 50k requests/second</h2><h3 id="clarify-3"><a class="anchor" href="#clarify-3">#</a>Clarify</h3><p>50k/s is far too much for an LLM on every request. The design is a <strong>cascade</strong>,
 and recognising that immediately is most of the answer.</p>
-<h3 id="numbers"><a class="anchor" href="#numbers">#</a>Numbers</h3><pre class="code"><code>   50,000 QPS through a frontier model is not a system, it is a bankruptcy.
+<h3 id="numbers-3"><a class="anchor" href="#numbers-3">#</a>Numbers</h3><pre class="code"><code>   50,000 QPS through a frontier model is not a system, it is a bankruptcy.
    Assume 99% of content is obviously fine.
 
    TIER 1  hash/regex blocklist        50,000/s   ~0.01ms   $0
@@ -191,7 +191,7 @@ and recognising that immediately is most of the answer.</p>
    TIER 3  LLM judgement                  100/s   ~500ms    expensive
    TIER 4  human review                     5/s   minutes   expensive
 
-   Each tier passes ~10% upward. The LLM sees 0.2% of traffic.</code></pre><h3 id="design"><a class="anchor" href="#design">#</a>Design</h3><pre class="mermaid">graph LR
+   Each tier passes ~10% upward. The LLM sees 0.2% of traffic.</code></pre><h3 id="design-3"><a class="anchor" href="#design-3">#</a>Design</h3><pre class="mermaid">graph LR
   A[Content] --&gt; B[Tier 1: blocklist, hashes]
   B --&gt;|clear| Z[Publish]
   B --&gt;|uncertain| C[Tier 2: fine-tuned classifier]
@@ -221,7 +221,7 @@ escalation rate as the leading indicator.</li>
    3. GENERATION            given good context, is the answer right?
    4. END TO END            the number the business cares about</code></pre><p><strong>Diagnose top-down, because each stage caps the ones below it.</strong> A team that
 starts at 3 will tune prompts for a month against a retrieval ceiling of 0.7.</p>
-<h3 id="design"><a class="anchor" href="#design">#</a>Design</h3><ul>
+<h3 id="design-4"><a class="anchor" href="#design-4">#</a>Design</h3><ul>
 <li>50–200 questions from <strong>real logs</strong>, not imagination, bucketed by type
 including an unanswerable bucket.</li>
 <li>Deterministic scorers first: hit@k, recall@k, groundedness against a verbatim
@@ -244,7 +244,7 @@ is falsifiable.</p>
     <div class="pager-row"><a class="pager previous" href="market-and-business.html"><span>previous</span>Market & business of LLMs</a><a class="pager next" href="interview-questions.html"><span>next</span>Interview question bank</a></div>
   </main>
 
-  <nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ul><li class="d2"><a href="#the-structure-to-use-every-time">The structure to use, every time</a></li><li class="d2"><a href="#1-a-rag-assistant-over-10-million-internal-documents">1 · A RAG assistant over 10 million internal documents</a></li><li class="d3"><a href="#clarify">Clarify</a></li><li class="d3"><a href="#numbers">Numbers</a></li><li class="d3"><a href="#design">Design</a></li><li class="d3"><a href="#bottleneck">Bottleneck</a></li><li class="d3"><a href="#failures">Failures</a></li><li class="d3"><a href="#evaluation">Evaluation</a></li><li class="d2"><a href="#2-a-customer-support-agent-that-can-act">2 · A customer support agent that can act</a></li><li class="d3"><a href="#clarify">Clarify</a></li><li class="d3"><a href="#the-design-decision-that-dominates">The design decision that dominates</a></li><li class="d3"><a href="#numbers">Numbers</a></li><li class="d3"><a href="#design">Design</a></li><li class="d3"><a href="#what-the-interviewer-is-listening-for">What the interviewer is listening for</a></li><li class="d2"><a href="#3-serving-a-70b-model-on-your-own-hardware">3 · Serving a 70B model on your own hardware</a></li><li class="d3"><a href="#clarify">Clarify</a></li><li class="d3"><a href="#numbers">Numbers</a></li><li class="d3"><a href="#design">Design</a></li><li class="d3"><a href="#failures">Failures</a></li><li class="d2"><a href="#4-real-time-content-moderation-at-50k-requestssecond">4 · Real-time content moderation at 50k requests/second</a></li><li class="d3"><a href="#clarify">Clarify</a></li><li class="d3"><a href="#numbers">Numbers</a></li><li class="d3"><a href="#design">Design</a></li><li class="d2"><a href="#5-evaluating-a-rag-system-nobody-has-evaluated">5 · Evaluating a RAG system nobody has evaluated</a></li><li class="d3"><a href="#the-order-that-matters">The order that matters</a></li><li class="d3"><a href="#design">Design</a></li><li class="d3"><a href="#the-line-that-lands">The line that lands</a></li><li class="d2"><a href="#what-separates-a-good-answer-from-a-great-one">What separates a good answer from a great one</a></li></ul></nav>
+  <nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ul><li class="d2"><a href="#the-structure-to-use-every-time">The structure to use, every time</a></li><li class="d2"><a href="#1-a-rag-assistant-over-10-million-internal-documents">1 · A RAG assistant over 10 million internal documents</a></li><li class="d3"><a href="#clarify">Clarify</a></li><li class="d3"><a href="#numbers">Numbers</a></li><li class="d3"><a href="#design">Design</a></li><li class="d3"><a href="#bottleneck">Bottleneck</a></li><li class="d3"><a href="#failures">Failures</a></li><li class="d3"><a href="#evaluation">Evaluation</a></li><li class="d2"><a href="#2-a-customer-support-agent-that-can-act">2 · A customer support agent that can act</a></li><li class="d3"><a href="#clarify-1">Clarify</a></li><li class="d3"><a href="#the-design-decision-that-dominates">The design decision that dominates</a></li><li class="d3"><a href="#numbers-1">Numbers</a></li><li class="d3"><a href="#design-1">Design</a></li><li class="d3"><a href="#what-the-interviewer-is-listening-for">What the interviewer is listening for</a></li><li class="d2"><a href="#3-serving-a-70b-model-on-your-own-hardware">3 · Serving a 70B model on your own hardware</a></li><li class="d3"><a href="#clarify-2">Clarify</a></li><li class="d3"><a href="#numbers-2">Numbers</a></li><li class="d3"><a href="#design-2">Design</a></li><li class="d3"><a href="#failures-1">Failures</a></li><li class="d2"><a href="#4-real-time-content-moderation-at-50k-requestssecond">4 · Real-time content moderation at 50k requests/second</a></li><li class="d3"><a href="#clarify-3">Clarify</a></li><li class="d3"><a href="#numbers-3">Numbers</a></li><li class="d3"><a href="#design-3">Design</a></li><li class="d2"><a href="#5-evaluating-a-rag-system-nobody-has-evaluated">5 · Evaluating a RAG system nobody has evaluated</a></li><li class="d3"><a href="#the-order-that-matters">The order that matters</a></li><li class="d3"><a href="#design-4">Design</a></li><li class="d3"><a href="#the-line-that-lands">The line that lands</a></li><li class="d2"><a href="#what-separates-a-good-answer-from-a-great-one">What separates a good answer from a great one</a></li></ul></nav>
 </div>
 
 <script type="module">
