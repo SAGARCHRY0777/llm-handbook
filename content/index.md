@@ -13,11 +13,10 @@ A working engineer's handbook for building, testing, operating and *arguing abou
 LLM systems. Every topic is written at three depths, and every topic is examined
 from every seat that has to live with the decision — not just the coder's.
 
-> **This handbook does not repeat what you already have.** Where a subject is
-> already covered well in the study folder (`02_AI_CORE/03_genai_rag_agents.md`
-> covers transformers, RAG end-to-end, chunking, embeddings, reranking, agents,
-> LangGraph, MCP, Text2SQL and guardrails), this handbook links there instead of
-> writing it twice. What follows is the material that was *missing*.
+> **This handbook does not repeat the overview.** It assumes you have met
+> transformers, RAG, chunking, embeddings, reranking, agents, MCP, Text2SQL and
+> guardrails in a first pass. What follows is the material that overviews skip:
+> the depth, the numbers and the trade-offs.
 
 ---
 

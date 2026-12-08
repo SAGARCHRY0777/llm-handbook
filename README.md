@@ -118,9 +118,8 @@ That gives one hard rule: **implement the mechanism, do not mimic it.** A
 tokenizer that splits on spaces teaches the wrong thing, so a page whose honest
 experiment will not fit gets no lab.
 
-Fourteen are registered: `tokenizer`, `attention`, `sampler`, `chunker`, `bm25`,
-`similarity`, `quantize`, `paged`, `prefix`, `config`, `needle`, `gate`,
-`queue`, `lora`. Adding one is a function plus a registry line — no build
+42 are registered (`npm run check:labs` lists them), starting with `tokenizer`,
+`attention`, `sampler`, `chunker`, `bm25` and `similarity`. Adding one is a function plus a registry line — no build
 change. Labs are progressive enhancement and hidden in print, same as widgets.
  The reader moves a slider to build intuition,
 then reads the code to see exactly how the number was produced. A widget that
