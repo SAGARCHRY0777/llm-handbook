@@ -161,7 +161,7 @@ function loadPages() {
       html,
       headings,
       // Plain text drives the search index; markup would swamp it.
-      text: body.replace(/```[\s\S]*?```/g, " ").replace(/[#*_`>|\-]/g, " "),
+      text: body.replace(/```[\s\S]*?```/g, " ").replace(/[#*`>|]/g, " "),
     });
   }
   return pages.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
@@ -330,7 +330,7 @@ function build() {
         module: p.module,
         summary: p.summary,
         headings: p.headings.map((h) => h.text),
-        text: p.text.replace(/\s+/g, " ").slice(0, 12000),
+        text: p.text.replace(/\s+/g, " "),
       }))
     )
   );
