@@ -317,11 +317,11 @@ product so the saving is a number rather than a claim.</p>
 for seq in (4_000, 32_000, 128_000):
     print(f&quot;{seq:&gt;7,} tokens, batch 1  -&gt;  {kv_cache_gb(32, 8, 128, seq):5.2f} GB&quot;)
 print()
-print(f&quot;  128k tokens, batch 16 -&gt;  {kv_cache_gb(32, 8, 128, 128_000, 16):5.1f} GB&quot;)</code></pre><pre class="code"><code>  4,000 tokens, batch 1  -&gt;   0.27 GB
- 32,000 tokens, batch 1  -&gt;   2.15 GB
-128,000 tokens, batch 1  -&gt;   8.59 GB
+print(f&quot;  128k tokens, batch 16 -&gt;  {kv_cache_gb(32, 8, 128, 128_000, 16):5.1f} GB&quot;)</code></pre><pre class="code"><code>  4,000 tokens, batch 1  -&gt;   0.52 GB
+ 32,000 tokens, batch 1  -&gt;   4.19 GB
+128,000 tokens, batch 1  -&gt;  16.78 GB
 
-  128k tokens, batch 16 -&gt;  137.4 GB   &lt;- larger than the 16 GB of weights</code></pre><p><strong>That last line is the point.</strong> At long context and real batch sizes, the KV
+  128k tokens, batch 16 -&gt;  268.4 GB   &lt;- larger than the 16 GB of weights</code></pre><p><strong>That last line is the point.</strong> At long context and real batch sizes, the KV
 cache dominates memory — not the model. Without GQA it would be four times
 worse; that is why every recent model uses it.</p>
 <hr>

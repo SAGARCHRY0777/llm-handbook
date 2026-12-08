@@ -64,14 +64,16 @@ and the shape of the trade-off — being able to reason, not to quote.</p>
 <div class="table-scroll"><table><thead><tr><th>Precision</th><th>Bytes/param</th><th>7B</th><th>13B</th><th>70B</th></tr></thead><tbody><tr><td>FP32</td><td>4</td><td>28 GB</td><td>52 GB</td><td>280 GB</td></tr><tr><td>FP16 / BF16</td><td>2</td><td>14 GB</td><td>26 GB</td><td>140 GB</td></tr><tr><td>INT8 / FP8</td><td>1</td><td>7 GB</td><td>13 GB</td><td>70 GB</td></tr><tr><td>INT4</td><td>0.5</td><td>3.5 GB</td><td>6.5 GB</td><td>35 GB</td></tr></tbody></table></div><p>Add <strong>15–20%</strong> for activations and framework overhead, plus the KV cache below.</p>
 <blockquote>
 <p><strong>The shortcut worth memorising:</strong> at FP16, gigabytes ≈ 2 × billions of
-parameters. At INT4, gigabytes ≈ half the billions. A 70B at INT4 is ~35 GB
-and fits on one 40 GB card; at FP16 it does not fit on two.</p>
+parameters. At INT4, gigabytes ≈ half the billions. A 70B at INT4 is ~35 GB of
+weights; add the 15–20% overhead and a real KV cache and it needs a 48 or
+80 GB card, not a 40 GB one. At FP16 it does not fit on two.</p>
 </blockquote>
 <hr>
 <div class="sim" data-sim="envelope"><p class="sim__fallback">Interactive simulation — needs JavaScript.</p></div><hr>
 <div class="lab" data-lab="envelope"><p class="lab__fallback">Interactive experiment — needs JavaScript.</p></div><hr>
 <h2 id="kv-cache"><a class="anchor" href="#kv-cache">#</a>KV cache</h2><pre class="code"><code>   bytes = 2 × layers × kv_heads × head_dim × seq_len × batch × bytes_per_value</code></pre><p>For a Llama-3-8B shape (32 layers, 8 KV heads with GQA, head_dim 128, FP16):</p>
-<div class="table-scroll"><table><thead><tr><th>Context</th><th>Batch 1</th><th>Batch 8</th><th>Batch 32</th></tr></thead><tbody><tr><td>4k</td><td>0.27 GB</td><td>2.1 GB</td><td>8.6 GB</td></tr><tr><td>32k</td><td>2.1 GB</td><td>17 GB</td><td>69 GB</td></tr><tr><td>128k</td><td>8.6 GB</td><td>69 GB</td><td>275 GB</td></tr></tbody></table></div><p><strong>Read the diagonal.</strong> At long context and real batch sizes the cache dwarfs the
+<div class="table-scroll"><table><thead><tr><th>Context</th><th>Batch 1</th><th>Batch 8</th><th>Batch 32</th></tr></thead><tbody><tr><td>4k</td><td>0.54 GB</td><td>4.3 GB</td><td>17.2 GB</td></tr><tr><td>32k</td><td>4.3 GB</td><td>34 GB</td><td>137 GB</td></tr><tr><td>128k</td><td>17 GB</td><td>137 GB</td><td>550 GB</td></tr></tbody></table></div><p>(128 KiB per token; 4k, 32k and 128k mean 4,096, 32,768 and 131,072 tokens.)</p>
+<p><strong>Read the diagonal.</strong> At long context and real batch sizes the cache dwarfs the
 16 GB of weights. This is why context length and concurrency trade directly
 against each other, and why &quot;we support 128k&quot; is a capacity statement.</p>
 <hr>

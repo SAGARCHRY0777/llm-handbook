@@ -91,7 +91,8 @@ tensor of FP16 values becomes INT8 or INT4 plus a <strong>scale</strong> (and of
 <pre class="code"><code>   real value  ≈  scale × (quantized_int − zero_point)</code></pre><p>The memory arithmetic everyone should be able to do in their head:</p>
 <div class="table-scroll"><table><thead><tr><th>Precision</th><th>Bytes/param</th><th>7B model</th><th>70B model</th></tr></thead><tbody><tr><td>FP32</td><td>4</td><td>28 GB</td><td>280 GB</td></tr><tr><td>FP16 / BF16</td><td>2</td><td>14 GB</td><td>140 GB</td></tr><tr><td>INT8 / FP8</td><td>1</td><td>7 GB</td><td>70 GB</td></tr><tr><td>INT4</td><td>0.5</td><td>3.5 GB</td><td>35 GB</td></tr></tbody></table></div><p>Add roughly 15–20% for the KV cache, activations and framework overhead. That
 table is what decides whether a model fits on the card you have — a 70B at INT4
-fits on a single 40GB A100; at FP16 it does not fit on two.</p>
+is 35 GB of weights, so with that overhead it needs a 48 or 80 GB card rather
+than a 40 GB one; at FP16 it does not fit on two.</p>
 <p><strong>Intermediate — the axes that actually distinguish methods.</strong></p>
 <div class="table-scroll"><table><thead><tr><th>Axis</th><th>Options</th><th>Consequence</th></tr></thead><tbody><tr><td><strong>What is quantized</strong></td><td>Weights only / weights + activations</td><td>Weight-only is far easier and safer; activations carry outliers</td></tr><tr><td><strong>When</strong></td><td>Post-training (PTQ) / during training (QAT)</td><td>PTQ takes minutes; QAT needs a training run</td></tr><tr><td><strong>Granularity</strong></td><td>Per-tensor / per-channel / per-group</td><td>Finer granularity, better accuracy, slightly more overhead</td></tr><tr><td><strong>Symmetry</strong></td><td>Symmetric / asymmetric</td><td>Asymmetric handles skewed distributions, costs a zero-point</td></tr></tbody></table></div><p><strong>Advanced — the finding that shaped the whole field.</strong> Above roughly 6.7B
 parameters, transformers develop <strong>emergent outlier features</strong>: a small number
@@ -179,8 +180,9 @@ def decode_ceiling(params_b: float, bits: int, bandwidth_tb_s: float = 2.0) -&gt
 
 
 for bits in (16, 8, 4):
-    print(f&quot;7B @ INT{bits:&lt;2}  {memory_footprint(7, bits):5.1f} GB   &quot;
-          f&quot;ceiling ~{decode_ceiling(7, bits):5.0f} tok/s&quot;)</code></pre><pre class="code"><code>7B @ INT16   16.5 GB   ceiling ~  143 tok/s
+    label = &quot;FP16&quot; if bits == 16 else f&quot;INT{bits}&quot;
+    print(f&quot;7B @ {label:&lt;5}  {memory_footprint(7, bits):5.1f} GB   &quot;
+          f&quot;ceiling ~{decode_ceiling(7, bits):5.0f} tok/s&quot;)</code></pre><pre class="code"><code>7B @ FP16    16.5 GB   ceiling ~  143 tok/s
 7B @ INT8     8.3 GB   ceiling ~  286 tok/s
 7B @ INT4     4.1 GB   ceiling ~  571 tok/s</code></pre><p><strong>Calibration data is the part that decides quality:</strong></p>
 <pre class="code"><code class="language-python">def calibration_samples(production_logs, n: int = 256) -&gt; list[str]:

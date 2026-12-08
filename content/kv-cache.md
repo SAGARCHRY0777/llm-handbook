@@ -176,7 +176,8 @@ rather than tuning a term. Instead of caching keys and values, it caches a
 single low-rank *latent* vector per token and reconstructs the full per-head K
 and V from it inside the attention kernel. The cache stops scaling with
 `kv_heads × head_dim` and starts scaling with the latent width, which is far
-smaller — DeepSeek-V2 reports roughly a 93% cut against the MHA equivalent.
+smaller — DeepSeek-V2 reports roughly a 93% cut against DeepSeek 67B, the dense
+GQA model it was compared with (not against an MHA equivalent).
 
 The reason it is worth knowing even if you never train a model: it is the
 clearest demonstration that the six-term formula is a description of one

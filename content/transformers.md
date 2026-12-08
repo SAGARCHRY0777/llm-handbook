@@ -392,11 +392,11 @@ print(f"  128k tokens, batch 16 ->  {kv_cache_gb(32, 8, 128, 128_000, 16):5.1f} 
 ```
 
 ```
-  4,000 tokens, batch 1  ->   0.27 GB
- 32,000 tokens, batch 1  ->   2.15 GB
-128,000 tokens, batch 1  ->   8.59 GB
+  4,000 tokens, batch 1  ->   0.52 GB
+ 32,000 tokens, batch 1  ->   4.19 GB
+128,000 tokens, batch 1  ->  16.78 GB
 
-  128k tokens, batch 16 ->  137.4 GB   <- larger than the 16 GB of weights
+  128k tokens, batch 16 ->  268.4 GB   <- larger than the 16 GB of weights
 ```
 
 **That last line is the point.** At long context and real batch sizes, the KV

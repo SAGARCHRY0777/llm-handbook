@@ -85,7 +85,10 @@ supported by the provided context; otherwise 1" produces a signal, because it
 names a specific, checkable event. Every vague criterion you add costs you
 agreement with humans.
 
-| Rubric | Kappa you can expect |
+Illustrative ranges, not measurements from one study; your task and annotators
+will move them.
+
+| Rubric | Kappa you can expect (illustrative) |
 |---|---|
 | "Rate the quality 1–10" | ~0.1–0.3. Effectively noise |
 | "Rate helpfulness 1–5 with anchors per level" | ~0.4–0.6 |

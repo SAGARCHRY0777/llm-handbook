@@ -33,8 +33,9 @@ and the shape of the trade-off — being able to reason, not to quote.
 Add **15–20%** for activations and framework overhead, plus the KV cache below.
 
 > **The shortcut worth memorising:** at FP16, gigabytes ≈ 2 × billions of
-> parameters. At INT4, gigabytes ≈ half the billions. A 70B at INT4 is ~35 GB
-> and fits on one 40 GB card; at FP16 it does not fit on two.
+> parameters. At INT4, gigabytes ≈ half the billions. A 70B at INT4 is ~35 GB of
+> weights; add the 15–20% overhead and a real KV cache and it needs a 48 or
+> 80 GB card, not a 40 GB one. At FP16 it does not fit on two.
 
 ---
 
@@ -60,9 +61,11 @@ For a Llama-3-8B shape (32 layers, 8 KV heads with GQA, head_dim 128, FP16):
 
 | Context | Batch 1 | Batch 8 | Batch 32 |
 |---|---|---|---|
-| 4k | 0.27 GB | 2.1 GB | 8.6 GB |
-| 32k | 2.1 GB | 17 GB | 69 GB |
-| 128k | 8.6 GB | 69 GB | 275 GB |
+| 4k | 0.54 GB | 4.3 GB | 17.2 GB |
+| 32k | 4.3 GB | 34 GB | 137 GB |
+| 128k | 17 GB | 137 GB | 550 GB |
+
+(128 KiB per token; 4k, 32k and 128k mean 4,096, 32,768 and 131,072 tokens.)
 
 **Read the diagonal.** At long context and real batch sizes the cache dwarfs the
 16 GB of weights. This is why context length and concurrency trade directly

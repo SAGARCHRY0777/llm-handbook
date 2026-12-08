@@ -76,7 +76,8 @@ The memory arithmetic everyone should be able to do in their head:
 
 Add roughly 15–20% for the KV cache, activations and framework overhead. That
 table is what decides whether a model fits on the card you have — a 70B at INT4
-fits on a single 40GB A100; at FP16 it does not fit on two.
+is 35 GB of weights, so with that overhead it needs a 48 or 80 GB card rather
+than a 40 GB one; at FP16 it does not fit on two.
 
 **Intermediate — the axes that actually distinguish methods.**
 
@@ -209,12 +210,13 @@ def decode_ceiling(params_b: float, bits: int, bandwidth_tb_s: float = 2.0) -> f
 
 
 for bits in (16, 8, 4):
-    print(f"7B @ INT{bits:<2}  {memory_footprint(7, bits):5.1f} GB   "
+    label = "FP16" if bits == 16 else f"INT{bits}"
+    print(f"7B @ {label:<5}  {memory_footprint(7, bits):5.1f} GB   "
           f"ceiling ~{decode_ceiling(7, bits):5.0f} tok/s")
 ```
 
 ```
-7B @ INT16   16.5 GB   ceiling ~  143 tok/s
+7B @ FP16    16.5 GB   ceiling ~  143 tok/s
 7B @ INT8     8.3 GB   ceiling ~  286 tok/s
 7B @ INT4     4.1 GB   ceiling ~  571 tok/s
 ```

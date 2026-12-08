@@ -7786,11 +7786,8 @@ S["designwalk"] = {
   //                   8 KV heads, head_dim 128, FP16
   //                   -> 2 x 32 x 8 x 128 x 2 = 131,072 B = 128 KiB / token,
   //                      the same per-token figure kv-cache.md and
-  //                      model-shape.md use. NOTE: the page's KV *table*
-  //                      prints half these values (0.27 GB at 4k/batch 1
-  //                      where the printed formula gives 0.54 GB) — this sim
-  //                      follows the formula the page prints, which is also
-  //                      what the rest of the handbook uses.
+  //                      model-shape.md use, and the page's KV table (0.54 GB
+  //                      at 4k/batch 1).
   //   decode ceiling  tokens/sec = memory_bandwidth / model_bytes, 2 TB/s
   //                   -> 7B FP16 = 143 tok/s, 7B INT4 = 571 tok/s (page)
   //   cost            (in_tokens x in_price + out_tokens x out_price) / 1e6
