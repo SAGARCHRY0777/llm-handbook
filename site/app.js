@@ -199,7 +199,10 @@
 
   // "/" focuses search from anywhere, the convention on documentation sites.
   document.addEventListener("keydown", function (event) {
-    if (event.key === "/" && document.activeElement !== input) {
+    var t = document.activeElement;
+    // Typing a "/" into any field (a lab textarea, say) must stay a "/".
+    if (t && (t === input || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (event.key === "/") {
       event.preventDefault();
       input.focus();
     }
