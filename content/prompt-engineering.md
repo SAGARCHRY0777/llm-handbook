@@ -212,6 +212,7 @@ low confidence looks like, and the escalation case is the only place `escalate:
 true` is demonstrated, which is how the model learns the bar is *explicit*.
 
 ```python
+# fragment: needs pydantic's ValidationError and your own call_with_schema
 def extract(client, message: str, repair: bool = True) -> Extraction | None:
     """Structured extraction with a single repair attempt.
 

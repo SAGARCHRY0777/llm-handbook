@@ -348,7 +348,8 @@ to the KV cache: FlashAttention reduces <em>activation</em> memory during a pass
 the cache that persists between passes. The two compose.</p>
 <p><strong>The causal-mask bug everyone writes exactly once.</strong> Leaving <code>is_causal=True</code>
 on during decode:</p>
-<pre class="code"><code class="language-python">out = F.scaled_dot_product_attention(q, k, v, is_causal=(T_new &gt; 1))</code></pre><p>With one query row against 500 cached keys, PyTorch aligns the triangular mask
+<pre class="code"><code class="language-python"># fragment: one line from a decode step that already has q, k, v and T_new
+out = F.scaled_dot_product_attention(q, k, v, is_causal=(T_new &gt; 1))</code></pre><p>With one query row against 500 cached keys, PyTorch aligns the triangular mask
 to the top-left of a 1×500 score matrix and hides almost the entire history. The
 model appears to catastrophically forget its own prompt, generation degenerates,
 and nothing raises an error. The guard is the fix: masking is needed during
@@ -390,7 +391,7 @@ baseline. Same per-token compute, better division of labour.</p>
 </div>
 
 <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs";
   window.__mermaid = mermaid;
   const dark = () => {
     const explicit = document.documentElement.getAttribute("data-theme");

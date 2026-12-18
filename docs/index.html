@@ -64,9 +64,9 @@ guardrails in a first pass. What follows is the material that overviews skip:
 the depth, the numbers and the trade-offs.</p>
 </blockquote>
 <hr>
-<h2 id="how-each-page-is-built"><a class="anchor" href="#how-each-page-is-built">#</a>How each page is built</h2><p>Every topic page follows the same eight-part shape, so you always know where to
-look for the thing you need:</p>
-<div class="table-scroll"><table><thead><tr><th>Part</th><th>What it gives you</th></tr></thead><tbody><tr><td><strong>1 · Diagram</strong></td><td>The mental model as a picture, before any prose</td></tr><tr><td><strong>2 · Design</strong></td><td>The components and why each one is load-bearing</td></tr><tr><td><strong>3 · Flow</strong></td><td>The sequence, in the order it actually happens</td></tr><tr><td><strong>4 · UML</strong></td><td>Structure: classes, states, or a sequence diagram</td></tr><tr><td><strong>5 · Example</strong></td><td>Code you can run, not pseudocode</td></tr><tr><td><strong>6 · Depth</strong></td><td>The senior layer — failure modes, scale, trade-offs</td></tr><tr><td><strong>7 · From each seat</strong></td><td>The same topic seen by seven different roles</td></tr><tr><td><strong>8 · Interview questions</strong></td><td>What gets asked, and the answer sketch</td></tr></tbody></table></div><p>Plus a <strong>stop condition</strong>: the sentence that tells you that you are done, so a
+<h2 id="how-each-page-is-built"><a class="anchor" href="#how-each-page-is-built">#</a>How each page is built</h2><p>Most topic pages follow the same eight-part shape, so you usually know where to
+look for the thing you need. A few drop or merge a part where it would be filler.</p>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>What it gives you</th></tr></thead><tbody><tr><td><strong>1 · Diagram</strong></td><td>The mental model as a picture, before any prose</td></tr><tr><td><strong>2 · Design</strong></td><td>The components and why each one is load-bearing</td></tr><tr><td><strong>3 · Flow</strong></td><td>The sequence, in the order it actually happens</td></tr><tr><td><strong>4 · UML</strong></td><td>Structure: classes, states, or a sequence diagram</td></tr><tr><td><strong>5 · Example</strong></td><td>Code you can run, not pseudocode; a block that is only a piece of a program says <code># fragment</code> on its first line</td></tr><tr><td><strong>6 · Depth</strong></td><td>The senior layer — failure modes, scale, trade-offs</td></tr><tr><td><strong>7 · From each seat</strong></td><td>The same topic seen by seven different roles</td></tr><tr><td><strong>8 · Interview questions</strong></td><td>What gets asked, and the answer sketch</td></tr></tbody></table></div><p>Plus a <strong>stop condition</strong>: the sentence that tells you that you are done, so a
 topic has an end rather than dissolving into endless reading.</p>
 <h3 id="the-three-depths"><a class="anchor" href="#the-three-depths">#</a>The three depths</h3><p>Every topic is layered, and the layers are labelled inline:</p>
 <ul>
@@ -112,7 +112,7 @@ only tells you when something works has not taught you how to decide.</p>
 </div>
 
 <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs";
   window.__mermaid = mermaid;
   const dark = () => {
     const explicit = document.documentElement.getAttribute("data-theme");

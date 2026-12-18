@@ -152,7 +152,7 @@ sequenceDiagram
     R->>V: embed(hypothetical), search
     V-->>R: candidates that resemble real answers
     R->>V: embed(original query), search
-    Note over R: keep BOTH. HyDE fails silently on<br/>unfamiliar entities; the raw query is the floor.
+    Note over R: keep BOTH. HyDE fails silently on<br/>unfamiliar entities, the raw query is the floor.
     V-->>R: candidates
     R->>R: dedupe + RRF fuse
     R->>K: shortlist

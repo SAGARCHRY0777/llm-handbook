@@ -152,7 +152,7 @@ sequenceDiagram
 
     U->>G: question
     G-->>P: candidate SQL
-    P->>P: parse; extract tables, columns, operations
+    P->>P: parse, extract tables, columns, operations
     alt not parseable
         P-->>G: syntax error, regenerate
     end

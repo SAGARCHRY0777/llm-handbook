@@ -443,6 +443,7 @@ the cache that persists between passes. The two compose.
 on during decode:
 
 ```python
+# fragment: one line from a decode step that already has q, k, v and T_new
 out = F.scaled_dot_product_attention(q, k, v, is_causal=(T_new > 1))
 ```
 

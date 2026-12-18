@@ -140,19 +140,19 @@ rewritten their applications more than once for no product gain.
 sequenceDiagram
     participant Dev as You
     participant Sig as Signature
-    participant Opt as Optimiser
+    participant Optim as Optimiser
     participant LM as Language model
     participant M as Metric
 
     Dev->>Sig: declare context, question -> answer
-    Dev->>Opt: training examples + metric
+    Dev->>Optim: training examples + metric
     loop candidate prompts
-        Opt->>LM: run a candidate instruction + demos
-        LM-->>Opt: predictions
-        Opt->>M: score them
-        M-->>Opt: number
+        Optim->>LM: run a candidate instruction + demos
+        LM-->>Optim: predictions
+        Optim->>M: score them
+        M-->>Optim: number
     end
-    Opt-->>Dev: compiled program (the winning prompt + demos)
+    Optim-->>Dev: compiled program (the winning prompt + demos)
     Note over Dev,M: You never wrote the prompt.<br/>The metric chose it.
 ```
 

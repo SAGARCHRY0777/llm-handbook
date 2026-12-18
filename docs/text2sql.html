@@ -146,7 +146,7 @@ answer conjured.</p>
 
     U-&gt;&gt;G: question
     G--&gt;&gt;P: candidate SQL
-    P-&gt;&gt;P: parse; extract tables, columns, operations
+    P-&gt;&gt;P: parse, extract tables, columns, operations
     alt not parseable
         P--&gt;&gt;G: syntax error, regenerate
     end
@@ -280,7 +280,7 @@ and it needs no annotation effort at all.</p>
 </div>
 
 <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs";
   window.__mermaid = mermaid;
   const dark = () => {
     const explicit = document.documentElement.getAttribute("data-theme");

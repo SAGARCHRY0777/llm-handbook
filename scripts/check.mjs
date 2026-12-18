@@ -83,6 +83,8 @@ const pages = files.map((file) => {
 });
 
 const slugs = new Set(pages.map((p) => p.slug));
+// Drafts are left out of the published build, so a link to one 404s there.
+const draftSlugs = new Set(pages.filter((p) => p.meta.status === "draft").map((p) => p.slug));
 const seenSlug = new Map();
 const seenOrder = new Map();
 
@@ -123,6 +125,9 @@ for (const { file, meta, body, slug } of pages) {
   // must be a real page slug either way.
   for (const [, target] of body.matchAll(/\]\(([a-z0-9][a-z0-9-]*)\.md(#[^)]*)?\)/g)) {
     if (!slugs.has(target)) err(file, `link to "${target}.md" — no page with that slug`);
+    else if (meta.status !== "draft" && draftSlugs.has(target)) {
+      err(file, `link to "${target}.md" — a draft, which is not published`);
+    }
   }
   // .html is the built path. Authored here it 404s for anyone reading on GitHub.
   for (const [, target] of body.matchAll(/\]\(([a-z0-9][a-z0-9-]*)\.html(#[^)]*)?\)/g)) {
@@ -191,14 +196,42 @@ for (const { file, body, slug } of pages) {
 // other page links to in prose is one a reader only finds by scanning the
 // sidebar. Worth knowing about; not worth failing a build over.
 const linkedTo = new Set();
-for (const { body } of pages) {
+for (const { body, meta } of pages) {
+  if (meta.status === "draft") continue; // not published, so it links nobody in
   for (const [, t] of body.matchAll(/\]\(([a-z0-9][a-z0-9-]*)\.md(?:#[^)]*)?\)/g)) linkedTo.add(t);
 }
 for (const { file, slug, meta } of pages) {
-  if (meta.module !== "start" && meta.module !== "reference" && !linkedTo.has(slug)) {
+  if (meta.status !== "draft" && meta.module !== "start" && meta.module !== "reference" && !linkedTo.has(slug)) {
     warn(file, `no other page links to "${slug}.md"`);
   }
 }
+
+// -- README counts ----------------------------------------------------------
+// Counts copied into a README go stale the day a page is added. Each
+// "<n> <noun>" on the README's "- **Result:**" line must match what content/
+// actually publishes.
+const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+const published = pages.filter((p) => p.meta.status !== "draft");
+const fences = (lang) =>
+  published.reduce((n, p) => n + p.body.split("\n").filter((l) => l.trim() === "```" + lang).length, 0);
+const actual = {
+  pages: published.length, labs: fences("lab"), sims: fences("sim"), widgets: fences("widget"),
+  diagrams: fences("mermaid"), "Python snippets": fences("python"), "Java snippets": fences("java"),
+};
+const result = /^- \*\*Result:\*\*(.*)$/m.exec(readme);
+if (!result) err("README.md", 'no "- **Result:**" line to check counts against');
+for (const [, n, noun] of (result?.[1] ?? "").matchAll(/(\d+) (pages|labs|sims|widgets|diagrams|Python snippets|Java snippets)\b/g)) {
+  if (Number(n) !== actual[noun]) err("README.md", `Result says ${n} ${noun}, content/ publishes ${actual[noun]}`);
+}
+
+// -- README page list -------------------------------------------------------
+// The README links every published page as content/<slug>.md. It once claimed
+// "all modules written" while ten pages were missing from it.
+const listed = new Set([...readme.matchAll(/\]\(content\/([a-z0-9-]+)\.md\)/g)].map((m) => m[1]));
+for (const { file, slug, meta } of published) {
+  if (meta.module !== "start" && !listed.has(slug)) err(file, "not linked from the README page list");
+}
+for (const s of listed) if (!slugs.has(s)) err("README.md", `links content/${s}.md — no such page`);
 
 // -- report -----------------------------------------------------------------
 const drafts = pages.filter((p) => p.meta.status === "draft").length;

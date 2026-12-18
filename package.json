@@ -9,6 +9,7 @@
     "dev": "node scripts/build.mjs --watch",
     "serve": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
+    "check:diagrams": "node scripts/diagramcheck.mjs",
     "check:labs": "node scripts/labcheck.mjs",
     "check:facts": "node scripts/labfacts.mjs",
     "check:sims": "node scripts/simcheck.mjs"

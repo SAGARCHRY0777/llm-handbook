@@ -22,8 +22,8 @@ from every seat that has to live with the decision — not just the coder's.
 
 ## How each page is built
 
-Every topic page follows the same eight-part shape, so you always know where to
-look for the thing you need:
+Most topic pages follow the same eight-part shape, so you usually know where to
+look for the thing you need. A few drop or merge a part where it would be filler.
 
 | Part | What it gives you |
 |---|---|
@@ -31,7 +31,7 @@ look for the thing you need:
 | **2 · Design** | The components and why each one is load-bearing |
 | **3 · Flow** | The sequence, in the order it actually happens |
 | **4 · UML** | Structure: classes, states, or a sequence diagram |
-| **5 · Example** | Code you can run, not pseudocode |
+| **5 · Example** | Code you can run, not pseudocode; a block that is only a piece of a program says `# fragment` on its first line |
 | **6 · Depth** | The senior layer — failure modes, scale, trade-offs |
 | **7 · From each seat** | The same topic seen by seven different roles |
 | **8 · Interview questions** | What gets asked, and the answer sketch |

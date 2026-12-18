@@ -162,6 +162,7 @@ limit after paying for the prefill.
 ## 5 · Example
 
 ```python
+# fragment: tok is any tokenizer with an .encode() method
 def analyse(tokenizer, texts: dict[str, str]) -> None:
     """Show the cost of the same meaning across languages.
 

@@ -195,7 +195,8 @@ message: &quot;Received, will review.&quot;
 -&gt; neutral, 0.4, &quot;acknowledgement with no evaluative content&quot;, false
 &quot;&quot;&quot;</code></pre><p>The examples do the work the instructions cannot: the ambiguous case shows what
 low confidence looks like, and the escalation case is the only place <code>escalate: true</code> is demonstrated, which is how the model learns the bar is <em>explicit</em>.</p>
-<pre class="code"><code class="language-python">def extract(client, message: str, repair: bool = True) -&gt; Extraction | None:
+<pre class="code"><code class="language-python"># fragment: needs pydantic&#39;s ValidationError and your own call_with_schema
+def extract(client, message: str, repair: bool = True) -&gt; Extraction | None:
     &quot;&quot;&quot;Structured extraction with a single repair attempt.
 
     The repair shows the model its own invalid output alongside the specific
@@ -269,7 +270,7 @@ addresses. Recognising that boundary is more valuable than another rewrite.</p>
 </div>
 
 <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs";
   window.__mermaid = mermaid;
   const dark = () => {
     const explicit = document.documentElement.getAttribute("data-theme");

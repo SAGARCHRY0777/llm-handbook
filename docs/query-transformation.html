@@ -155,7 +155,7 @@ while still rescuing the hard queries.</p>
     R-&gt;&gt;V: embed(hypothetical), search
     V--&gt;&gt;R: candidates that resemble real answers
     R-&gt;&gt;V: embed(original query), search
-    Note over R: keep BOTH. HyDE fails silently on&lt;br/&gt;unfamiliar entities; the raw query is the floor.
+    Note over R: keep BOTH. HyDE fails silently on&lt;br/&gt;unfamiliar entities, the raw query is the floor.
     V--&gt;&gt;R: candidates
     R-&gt;&gt;R: dedupe + RRF fuse
     R-&gt;&gt;K: shortlist
@@ -269,7 +269,7 @@ if they are &quot;the answer was retrieved at rank 9&quot;, the reranker is.</p>
 </div>
 
 <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs";
   window.__mermaid = mermaid;
   const dark = () => {
     const explicit = document.documentElement.getAttribute("data-theme");

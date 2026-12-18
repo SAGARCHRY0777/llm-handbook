@@ -140,19 +140,19 @@ rewritten their applications more than once for no product gain.</p>
 <h2 id="4-uml-dspys-compile-step"><a class="anchor" href="#4-uml-dspys-compile-step">#</a>4 · UML — DSPy&#39;s compile step</h2><pre class="mermaid">sequenceDiagram
     participant Dev as You
     participant Sig as Signature
-    participant Opt as Optimiser
+    participant Optim as Optimiser
     participant LM as Language model
     participant M as Metric
 
     Dev-&gt;&gt;Sig: declare context, question -&gt; answer
-    Dev-&gt;&gt;Opt: training examples + metric
+    Dev-&gt;&gt;Optim: training examples + metric
     loop candidate prompts
-        Opt-&gt;&gt;LM: run a candidate instruction + demos
-        LM--&gt;&gt;Opt: predictions
-        Opt-&gt;&gt;M: score them
-        M--&gt;&gt;Opt: number
+        Optim-&gt;&gt;LM: run a candidate instruction + demos
+        LM--&gt;&gt;Optim: predictions
+        Optim-&gt;&gt;M: score them
+        M--&gt;&gt;Optim: number
     end
-    Opt--&gt;&gt;Dev: compiled program (the winning prompt + demos)
+    Optim--&gt;&gt;Dev: compiled program (the winning prompt + demos)
     Note over Dev,M: You never wrote the prompt.&lt;br/&gt;The metric chose it.</pre><p>The consequence people miss: <strong>your metric is now your prompt</strong>. A weak metric
 compiles a program optimised for the wrong thing, confidently and at scale.</p>
 <hr>
@@ -267,7 +267,7 @@ little on the happy path.</p>
 </div>
 
 <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs";
   window.__mermaid = mermaid;
   const dark = () => {
     const explicit = document.documentElement.getAttribute("data-theme");

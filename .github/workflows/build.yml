@@ -27,10 +27,19 @@ jobs:
       - name: Content checks
         run: npm run check
 
+      # The build hands Mermaid source to the browser untouched, and the
+      # browser swaps a diagram it cannot parse for a "Syntax error" box.
+      # Nothing else here runs the Mermaid parser; this does, with the exact
+      # version site/template.html imports.
+      - name: Diagrams parse
+        run: npm run check:diagrams
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+
       - run: npm run build
-      # docs/ is committed so GitHub Pages can serve it straight from the
-      # branch with no Pages-source change. That only stays true if it is
-      # rebuilt whenever content changes, so fail the build when it drifts.
+      # docs/ is committed so the site can be read and diffed on GitHub, and
+      # the deploy below publishes exactly that folder. Fail when it drifts
+      # from content/, so what was reviewed is what ships.
       - name: Fail if docs/ is stale
         run: |
           if ! git diff --quiet -- docs; then
@@ -72,3 +81,33 @@ jobs:
         run: npm run check:facts
         env:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+
+      # Only a push to main that passed every step above reaches readers.
+      # This needs Settings > Pages > Source set to "GitHub Actions"; under
+      # "Deploy from a branch" Pages publishes main:/docs on every push,
+      # whether or not this workflow passed.
+      - name: Upload site
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One deploy at a time; a newer push queues behind one in flight rather
+    # than cancelling it half-way.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

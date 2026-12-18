@@ -17,6 +17,15 @@ const CONTENT = join(ROOT, "content");
 const SITE = join(ROOT, "site");
 const OUT = join(ROOT, "docs");
 
+/**
+ * docs/ is what gets published, so `status: draft` pages stay out of it, and
+ * with them out of the nav, sitemap and search index. `--drafts` puts them
+ * back for a local preview (npm run build -- --drafts, then npm run serve).
+ * CI rebuilds without them, so a drafts build that gets committed fails the
+ * docs/ check.
+ */
+const DRAFTS = process.argv.includes("--drafts");
+
 /** Modules in reading order. A page declares which one it belongs to. */
 const MODULES = [
   { id: "start", title: "Start here" },
@@ -291,7 +300,8 @@ function render(template, page, pages) {
 }
 
 function build() {
-  const pages = loadPages();
+  const all = loadPages();
+  const pages = DRAFTS ? all : all.filter((p) => p.status !== "draft");
   if (!pages.length) {
     console.error("no content found in content/");
     process.exit(1);
@@ -344,8 +354,8 @@ function build() {
   writeFileSync(join(OUT, ".nojekyll"), "");
   const sitemapCount = writeSitemap(pages);
 
-  const drafts = pages.filter((p) => p.status === "draft").length;
-  console.log(`built ${pages.length} pages -> docs/  (${drafts} still marked draft, ${removed} orphan${removed === 1 ? "" : "s"} removed)`);
+  const drafts = all.filter((p) => p.status === "draft").length;
+  console.log(`built ${pages.length} pages -> docs/  (${drafts} draft${drafts === 1 ? "" : "s"} ${DRAFTS ? "included, preview only: do not commit" : "left out"}, ${removed} orphan${removed === 1 ? "" : "s"} removed)`);
 }
 
 build();

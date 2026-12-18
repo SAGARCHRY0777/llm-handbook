@@ -38,7 +38,9 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 // -- find every fence and the built page it landed on -----------------------
 const targets = [];
 for (const file of readdirSync(CONTENT).filter((f) => f.endsWith(".md"))) {
-  const lines = readFileSync(join(CONTENT, file), "utf8").split(/\r?\n/);
+  const src = readFileSync(join(CONTENT, file), "utf8");
+  if (/^status:\s*draft/m.test(src)) continue; // drafts are not built into docs/
+  const lines = src.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     if (lines[i].trim() !== "```sim") continue;
     const name = (lines[i + 1] || "").trim();
